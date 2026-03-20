@@ -1,0 +1,259 @@
+import { useState } from "react";
+
+const questions = [
+  {
+    q: "How often do you visit a general physician for a routine check-up?",
+    options: [
+      { text: "Once a year or more", score: 3 },
+      { text: "Every 2–3 years", score: 2 },
+      { text: "Only when I'm sick", score: 1 },
+      { text: "I rarely or never go", score: 0 },
+    ],
+    info: "Annual check-ups help detect conditions like hypertension and diabetes early, even when you feel fine.",
+  },
+  {
+    q: "When did you last get a blood test (CBC, lipid profile, blood sugar)?",
+    options: [
+      { text: "Within the last year", score: 3 },
+      { text: "1–2 years ago", score: 2 },
+      { text: "More than 2 years ago", score: 1 },
+      { text: "Never", score: 0 },
+    ],
+    info: "Routine blood panels are key for detecting cholesterol, anaemia, diabetes, and thyroid issues early.",
+  },
+  {
+    q: "How frequently do you visit a dentist?",
+    options: [
+      { text: "Every 6 months", score: 3 },
+      { text: "Once a year", score: 2 },
+      { text: "Only when there's a problem", score: 1 },
+      { text: "I avoid the dentist", score: 0 },
+    ],
+    info: "Dental health is directly linked to cardiovascular health. Bi-annual visits prevent serious oral disease.",
+  },
+  {
+    q: "When did you last have an eye examination?",
+    options: [
+      { text: "Within the last year", score: 3 },
+      { text: "1–2 years ago", score: 2 },
+      { text: "More than 2 years ago", score: 1 },
+      { text: "Never or only when I have a problem", score: 0 },
+    ],
+    info: "Eye exams can detect early signs of glaucoma, diabetes, and hypertension, not just vision problems.",
+  },
+  {
+    q: "How would you describe your average sleep per night?",
+    options: [
+      { text: "7–9 hours consistently", score: 3 },
+      { text: "6–7 hours most nights", score: 2 },
+      { text: "5–6 hours regularly", score: 1 },
+      { text: "Less than 5 hours", score: 0 },
+    ],
+    info: "Adults need 7–9 hours of sleep. Chronic sleep deprivation raises risk of heart disease, obesity, and burnout.",
+  },
+  {
+    q: "How many days per week do you engage in physical activity (30+ min)?",
+    options: [
+      { text: "5 or more days", score: 3 },
+      { text: "3–4 days", score: 2 },
+      { text: "1–2 days", score: 1 },
+      { text: "Rarely or never", score: 0 },
+    ],
+    info: "WHO recommends at least 150 minutes of moderate activity per week to reduce chronic disease risk.",
+  },
+  {
+    q: "Do you actively monitor any health metrics (BP, weight, BMI, steps)?",
+    options: [
+      { text: "Yes, regularly and consistently", score: 3 },
+      { text: "Occasionally", score: 2 },
+      { text: "Rarely", score: 1 },
+      { text: "No, I don't track anything", score: 0 },
+    ],
+    info: "Self-monitoring helps catch warning signs early and builds accountability for health goals.",
+  },
+  {
+    q: "How do you address mental health and stress as a working professional?",
+    options: [
+      { text: "Proactively — therapy, mindfulness, or regular breaks", score: 3 },
+      { text: "I have some coping strategies but not consistently", score: 2 },
+      { text: "I push through and manage on my own", score: 1 },
+      { text: "I don't actively address it", score: 0 },
+    ],
+    info: "Workplace stress is a major risk factor for burnout, anxiety, and cardiovascular issues. Proactive care matters.",
+  },
+  {
+    q: "Are you up to date on recommended vaccinations (flu shot, Hepatitis B, etc.)?",
+    options: [
+      { text: "Yes, fully up to date", score: 3 },
+      { text: "Partially up to date", score: 2 },
+      { text: "I'm not sure", score: 1 },
+      { text: "No, I haven't prioritised this", score: 0 },
+    ],
+    info: "Adult vaccinations are often overlooked but are critical for preventing serious infectious diseases.",
+  },
+  {
+    q: "How would you describe your typical diet at work?",
+    options: [
+      { text: "Balanced — home-cooked or mindfully chosen meals", score: 3 },
+      { text: "Mixed — healthy some days, not others", score: 2 },
+      { text: "Mostly processed, takeout, or skipped meals", score: 1 },
+      { text: "I rarely pay attention to what I eat", score: 0 },
+    ],
+    info: "Diet quality directly impacts energy, immunity, and long-term disease risk — especially with desk-based work.",
+  },
+];
+
+const results = [
+  {
+    label: "Health Novice",
+    range: [0, 10],
+    color: "#e53e3e",
+    bg: "#fff5f5",
+    border: "#feb2b2",
+    icon: "🔴",
+    summary: "Your health check-up routine needs significant attention.",
+    tips: [
+      "Schedule a general physician appointment this month.",
+      "Book a basic blood panel — sugar, lipids, CBC.",
+      "Start with a 20-minute daily walk to build activity habits.",
+      "Set a consistent sleep time, even on weekends.",
+    ],
+  },
+  {
+    label: "Health Aware",
+    range: [11, 20],
+    color: "#d69e2e",
+    bg: "#fffff0",
+    border: "#faf089",
+    icon: "🟡",
+    summary: "You have some healthy habits in place, but key gaps remain.",
+    tips: [
+      "Fill in missing screenings — dental, eye, or blood work.",
+      "Aim to make physical activity more consistent.",
+      "Consider a mental health check-in — therapy or a mindfulness app.",
+      "Track one health metric this month (BP, steps, or sleep).",
+    ],
+  },
+  {
+    label: "Health Champion",
+    range: [21, 30],
+    color: "#276749",
+    bg: "#f0fff4",
+    border: "#9ae6b4",
+    icon: "🟢",
+    summary: "You are proactive about your health — an excellent standard to maintain.",
+    tips: [
+      "Keep your annual check-up schedule consistent.",
+      "Share healthy habits with colleagues — lead by example.",
+      "Explore advanced screenings relevant to your age group.",
+      "Continue prioritising sleep, diet, and mental wellness.",
+    ],
+  },
+];
+
+export default function App() {
+  const [current, setCurrent] = useState(0);
+  const [scores, setScores] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [showInfo, setShowInfo] = useState(false);
+  const [finished, setFinished] = useState(false);
+
+  const total = scores.reduce((a, b) => a + b, 0);
+  const result = results.find(r => total >= r.range[0] && total <= r.range[1]);
+
+  const handleSelect = (score) => { setSelected(score); setShowInfo(true); };
+
+  const handleNext = () => {
+    const newScores = [...scores, selected];
+    setScores(newScores);
+    setSelected(null);
+    setShowInfo(false);
+    if (current + 1 >= questions.length) setFinished(true);
+    else setCurrent(current + 1);
+  };
+
+  const restart = () => { setCurrent(0); setScores([]); setSelected(null); setShowInfo(false); setFinished(false); };
+
+  const progress = (current / questions.length) * 100;
+
+  const styles = {
+    wrapper: { fontFamily: "'Segoe UI', sans-serif", maxWidth: 640, margin: "40px auto", padding: "0 16px" },
+    card: { background: "#fff", border: "1.5px solid #e2e8f0", borderRadius: 12, padding: 24, marginBottom: 16 },
+    btn: (active) => ({
+      display: "block", width: "100%", padding: 13,
+      background: active ? "#2b6cb0" : "#cbd5e0",
+      color: "#fff", border: "none", borderRadius: 8,
+      fontSize: 14, fontWeight: 600,
+      cursor: active ? "pointer" : "not-allowed",
+    }),
+    optBtn: (sel) => ({
+      textAlign: "left", padding: "12px 16px", borderRadius: 8, fontSize: 14, cursor: "pointer", width: "100%",
+      border: sel ? "2px solid #2b6cb0" : "1.5px solid #e2e8f0",
+      background: sel ? "#ebf4ff" : "#f7fafc",
+      color: sel ? "#2b6cb0" : "#2d3748",
+      fontWeight: sel ? 600 : 400, marginBottom: 10,
+    }),
+  };
+
+  if (finished && result) return (
+    <div style={styles.wrapper}>
+      <div style={{ textAlign: "center", marginBottom: 24 }}>
+        <div style={{ fontSize: 48 }}>{result.icon}</div>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#1a202c", margin: "8px 0 4px" }}>Health Check-Up Assessment</h1>
+        <p style={{ color: "#718096", fontSize: 13 }}>Results for Working Professionals</p>
+      </div>
+      <div style={{ background: result.bg, border: `1.5px solid ${result.border}`, borderRadius: 12, padding: "20px 24px", marginBottom: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+          <span style={{ fontSize: 18, fontWeight: 700, color: result.color }}>{result.label}</span>
+          <span style={{ fontSize: 13, color: "#718096" }}>Score: {total} / 30</span>
+        </div>
+        <div style={{ background: "#e2e8f0", borderRadius: 99, height: 8, marginBottom: 12 }}>
+          <div style={{ width: `${(total / 30) * 100}%`, background: result.color, height: 8, borderRadius: 99 }} />
+        </div>
+        <p style={{ color: "#2d3748", fontSize: 14, margin: 0 }}>{result.summary}</p>
+      </div>
+      <div style={styles.card}>
+        <h3 style={{ fontSize: 13, fontWeight: 700, color: "#2d3748", marginTop: 0, marginBottom: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Clinical Recommendations</h3>
+        {result.tips.map((tip, i) => (
+          <div key={i} style={{ display: "flex", gap: 10, marginBottom: 10 }}>
+            <span style={{ color: result.color, fontWeight: 700, fontSize: 14 }}>{i + 1}.</span>
+            <p style={{ margin: 0, fontSize: 14, color: "#4a5568", lineHeight: 1.5 }}>{tip}</p>
+          </div>
+        ))}
+      </div>
+      <p style={{ fontSize: 11, color: "#a0aec0", textAlign: "center", marginBottom: 16 }}>
+        This quiz is for awareness purposes only and does not constitute medical advice.
+      </p>
+      <button onClick={restart} style={styles.btn(true)}>Retake Quiz</button>
+    </div>
+  );
+
+  const q = questions[current];
+  return (
+    <div style={styles.wrapper}>
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+          <span style={{ fontSize: 12, color: "#718096", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Health Check-Up Assessment</span>
+          <span style={{ fontSize: 12, color: "#718096" }}>Q{current + 1} of {questions.length}</span>
+        </div>
+        <div style={{ background: "#e2e8f0", borderRadius: 99, height: 6 }}>
+          <div style={{ width: `${progress}%`, background: "#2b6cb0", height: 6, borderRadius: 99 }} />
+        </div>
+      </div>
+      <div style={styles.card}>
+        <p style={{ fontSize: 16, fontWeight: 600, color: "#1a202c", margin: "0 0 20px", lineHeight: 1.5 }}>{q.q}</p>
+        {q.options.map((opt, i) => (
+          <button key={i} onClick={() => handleSelect(opt.score)} style={styles.optBtn(selected === opt.score)}>{opt.text}</button>
+        ))}
+      </div>
+      {showInfo && (
+        <div style={{ background: "#ebf8ff", border: "1.5px solid #bee3f8", borderRadius: 10, padding: "14px 16px", marginBottom: 16, fontSize: 13, color: "#2c5282", lineHeight: 1.6 }}>
+          <strong>ℹ️ Clinical Note: </strong>{q.info}
+        </div>
+      )}
+      <button onClick={handleNext} disabled={selected === null} style={styles.btn(selected !== null)}>
+        {current + 1 === questions.length ? "View My Results" : "Next Question →"}
+      </button>
+    </div>
+  );
+}
